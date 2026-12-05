@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>کراچی کار سروس</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Noto Nastaliq Urdu', 'Segoe UI', Tahoma, sans-serif;
+        }
+        body {
+            background-color: #eef2f6;
+            margin: 0;
+            padding: 8px;
+            color: #222;
+            font-size: 13px;
+        }
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+            overflow: hidden;
+            padding: 12px;
+        }
+        .bismillah {
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #0d6efd;
+            cursor: pointer;
+            user-select: none;
+            padding: 4px 0;
+            transition: transform 0.1s;
+        }
+        .bismillah:active {
+            transform: scale(0.97);
+        }
+        .app-title {
+            text-align: center;
+            font-size: 19px;
+            margin: 2px 0 10px 0;
+            color: #1a252f;
+            border-bottom: 2px solid #0d6efd;
+            padding-bottom: 6px;
+        }
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 8px 4px;
+            border: 1px solid #0d6efd;
+            background: #f8faff;
+            color: #0d6efd;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+        }
+        .tab-btn.active {
+            background: #0d6efd;
+            color: #fff;
+        }
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 9px;
+        }
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 3px;
+            color: #444;
+        }
+        input, select {
+            width: 100%;
+            padding: 7px 9px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 12px;
+            background: #fafafa;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #0d6efd;
+            background: #fff;
+        }
+        .row {
+            display: flex;
+            gap: 8px;
+        }
+        .col {
+            flex: 1;
+        }
+        .btn {
+            width: 100%;
+            padding: 9px;
+            border: none;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #fff;
+            margin-top: 6px;
+            display: inline-block;
+            text-align: center;
+            text-decoration: none;
+        }
+        .btn-primary { background: #0d6efd; }
+        .btn-success { background: #198754; }
+        .btn-danger { background: #dc3545; }
+        .btn-warning { background: #f59e0b; color: #111; }
+        .btn-whatsapp { background: #25D366; color: #fff; }
+        .btn-sm {
+            padding: 6px 8px;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+        .paywall-box {
+            background: #fff8eb;
+            border: 1.5px solid #f59e0b;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+        .jazzcash-card {
+            background: #d90429;
+            color: #fff;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 8px 0;
+        }
+        .jazzcash-num {
+            font-size: 17px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            direction: ltr;
+            margin: 4px 0;
+        }
+        .pending-box {
+            background: #e0f2fe;
+            border: 1.5px solid #0284c7;
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+        .badge-active { background: #d1fae5; color: #065f46; }
+        .badge-pending { background: #fef3c7; color: #92400e; }
+        .badge-free { background: #dbeafe; color: #1e40af; }
+        #map {
+            height: 190px;
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            margin: 6px 0;
+            z-index: 1;
+        }
+        .stats-bar {
+            display: flex;
+            background: #e9f2ff;
+            border-radius: 8px;
+            padding: 8px;
+            margin: 8px 0;
+            text-align: center;
+        }
+        .stats-bar div {
+            flex: 1;
+        }
+        .stats-bar strong {
+            display: block;
+            font-size: 15px;
+            color: #0d6efd;
+        }
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 9px;
+            margin-top: 8px;
+            background: #fcfcfc;
+        }
+        .card p {
+            margin: 3px 0;
+            font-size: 12px;
+        }
+        .car-dropdown-list {
+            max-height: 120px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: #fff;
+            display: none;
+            position: absolute;
+            width: 100%;
+            z-index: 1000;
+        }
+        .car-dropdown-list div {
+            padding: 6px 9px;
+            font-size: 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+        .car-dropdown-list div:hover {
+            background: #e9f2ff;
+        }
+        .search-wrapper {
+            position: relative;
+        }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+        .modal-box {
+            background: #fff;
+            width: 100%;
+            max-width: 360px;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+        .admin-stat-grid {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .admin-stat {
+            flex: 1;
+            background: #f3e8ff;
+            border: 1px solid #d8b4fe;
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+        }
+        .admin-stat strong {
+            display: block;
+            font-size: 16px;
+            color: #6b21a8;
+        }
+        .fee-control-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        .offer-box {
+            background: #fef9c3;
+            border: 1px solid #fde047;
+            padding: 7px;
+            border-radius: 6px;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- خفیہ ایڈمن ٹرگر: 7 بار کلک کریں -->
+    <div class="bismillah" id="bismillahTrigger" onclick="handleSecretClick()">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</div>
+    <h1 class="app-title">کراچی کار سروس</h1>
+
+    <!-- مین ٹیبز (ایڈمن پینل چھپا ہوا ہے) -->
+    <div class="tabs" id="mainTabs">
+        <button class="tab-btn active" id="tabCustomer" onclick="switchTab('customer')">کسٹمر پورٹل</button>
+        <button class="tab-btn" id="tabDriver" onclick="switchTab('driver')">ڈرائیور پورٹل</button>
+        <button class="tab-btn" id="tabAdmin" style="display:none; background:#6b21a8; color:#fff; border-color:#6b21a8;" onclick="switchTab('admin')">ایڈمن پینل</button>
+    </div>
+
+    <!-- ==================== 1. کسٹمر پورٹل ==================== -->
+    <div id="sectionCustomer" class="section active">
+        <!-- کسٹمر پے وال (جب فیس > 0 ہو اور پاس ایکٹیو نہ ہو) -->
+        <div id="customerPaywall" class="paywall-box">
+            <h3 style="margin:0 0 5px 0; color:#b45309;">کسٹمر 24 گھنٹے پاس</h3>
+            <p style="margin:4px 0; font-size:12px;">کسٹمر پورٹل کھولنے کے لیے <strong id="custFeeDisplayText">50</strong> روپے پاس فیس ادا کریں۔ منظوری کے بعد پورٹل کھلے گا۔</p>
+            <div class="jazzcash-card">
+                <div style="font-size:11px;">ایڈمن JazzCash اکاؤنٹ نمبر:</div>
+                <div class="jazzcash-num">03003743537</div>
+                <button type="button" class="btn btn-sm" style="background:#fff; color:#d90429; width:auto; padding:4px 12px;" onclick="copyNumber()">نمبر کاپی کریں</button>
+            </div>
+            <div class="form-group" style="text-align:right;">
+                <label>آپ کا نام:</label>
+                <input type="text" id="custPayName" placeholder="اپنا نام لکھیں">
+            </div>
+            <div class="form-group" style="text-align:right;">
+                <label>موبائل نمبر:</label>
+                <input type="tel" id="custPayPhone" placeholder="03001234567">
+            </div>
+            <div class="form-group" style="text-align:right;">
+                <label>ٹرانزیکشن ID (TID) یا بھیجنے والا نمبر:</label>
+                <input type="text" id="custPayTid" placeholder="مثلاً TID 84729104">
+            </div>
+            <button type="button" class="btn btn-success" onclick="submitPaymentRequest('customer')">ادائیگی کی درخواست بھیجیں</button>
+            <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendPaymentWhatsapp('customer')">واٹس ایپ پر رسید بھیجیں</button>
+        </div>
+
+        <!-- کسٹمر پینڈنگ اسکرین -->
+        <div id="customerPendingBox" class="pending-box" style="display:none;">
+            <span class="status-badge badge-pending">تصدیق باقی ہے</span>
+            <h3 style="margin:5px 0; color:#0369a1;">ایڈمن کی منظوری کا انتظار ہے</h3>
+            <p style="font-size:12px; margin:5px 0;">آپ کی <strong id="custPendingFee">50</strong> روپے کی درخواست ایڈمن کو بھیج دی گئی ہے۔ منظوری ملتے ہی کسٹمر پورٹل خودکار کھل جائے گا۔</p>
+            <button type="button" class="btn btn-primary btn-sm" onclick="renderAll()">اسٹیٹس چیک کریں (Refresh)</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="cancelOwnPending('customer')">درخواست منسوخ کریں</button>
+        </div>
+
+        <!-- کسٹمر اصل پورٹل (صرف منظوری یا زیرو فیس پر کھلے گا) -->
+        <div id="customerActivePortal" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span class="status-badge badge-active" id="custAccessBadge">پاس فعال ہے (24 گھنٹے)</span>
+                <span style="font-size:11px; color:#555;" id="custTimerText"></span>
+            </div>
+
+            <div class="row">
+                <div class="col form-group">
+                    <label>کسٹمر کا نام:</label>
+                    <input type="text" id="custName" placeholder="نام لکھیں">
+                </div>
+                <div class="col form-group">
+                    <label>موبائل نمبر:</label>
+                    <input type="tel" id="custPhone" placeholder="03001234567">
+                </div>
+            </div>
+
+            <!-- گاڑی سرچ بار -->
+            <div class="form-group search-wrapper">
+                <label>گاڑی تلاش کریں اور منتخب کریں:</label>
+                <input type="text" id="custCarSearch" placeholder="گاڑی کا نام لکھیں (مثلاً Alto, Corolla, Civic...)" onfocus="showCarList('cust')" oninput="filterCarList('cust')">
+                <div id="custCarList" class="car-dropdown-list"></div>
+            </div>
+
+            <!-- پک اپ اور ڈراپ آف -->
+            <div class="row">
+                <div class="col form-group">
+                    <label>پک اپ لوکیشن:</label>
+                    <input type="text" id="pickupInput" value="کراچی" placeholder="شہر یا علاقہ لکھیں">
+                </div>
+                <div class="col form-group">
+                    <label>ڈراپ آف لوکیشن:</label>
+                    <input type="text" id="dropoffInput" value="حیدرآباد" placeholder="شہر یا علاقہ لکھیں">
+                </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="searchLocationsOnMap()">میپ پر لوکیشن اور فاصلہ نکالیں</button>
+
+            <div id="map"></div>
+            <div style="font-size:11px; color:#666; text-align:center;">میپ پر پن کو کھینچ کر بھی لوکیشن تبدیل کر سکتے ہیں</div>
+
+            <div class="stats-bar">
+                <div>
+                    <span style="font-size:11px;">کل فاصلہ (Distance)</span>
+                    <strong id="distanceText">0 کلومیٹر</strong>
+                </div>
+                <div style="border-right:1px solid #b6d4fe;">
+                    <label style="margin:0; font-size:11px;">آپ کا آفر کردہ کرایہ (روپے):</label>
+                    <input type="number" id="custOfferFare" value="5000" style="width:110px; text-align:center; font-weight:bold; padding:4px; margin-top:2px;">
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-success" onclick="postBooking()">رائیڈ بک کریں</button>
+
+            <h4 style="margin:12px 0 4px 0; border-bottom:1px solid #ddd; padding-bottom:4px;">آپ کی بکنگز اور ڈرائیور آفرز:</h4>
+            <div id="customerBookingsList"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. ڈرائیور پورٹل ==================== -->
+    <div id="sectionDriver" class="section">
+        <!-- ڈرائیور پے وال -->
+        <div id="driverPaywall" class="paywall-box">
+            <h3 style="margin:0 0 5px 0; color:#b45309;">ڈرائیور 24 گھنٹے پاس</h3>
+            <p style="margin:4px 0; font-size:12px;">ڈرائیور پورٹل کھولنے اور رائیڈز پک کرنے کے لیے <strong id="drvFeeDisplayText">50</strong> روپے پاس فیس ادا کریں۔ منظوری کے بعد پورٹل کھلے گا۔</p>
+            <div class="jazzcash-card">
+                <div style="font-size:11px;">ایڈمن JazzCash اکاؤنٹ نمبر:</div>
+                <div class="jazzcash-num">03003743537</div>
+                <button type="button" class="btn btn-sm" style="background:#fff; color:#d90429; width:auto; padding:4px 12px;" onclick="copyNumber()">نمبر کاپی کریں</button>
+            </div>
+            <div class="form-group" style="text-align:right;">
+                <label>ڈرائیور کا نام:</label>
+                <input type="text" id="drvPayName" placeholder="اپنا نام لکھیں">
+            </div>
+            <div class="form-group" style="text-align:right;">
+                <label>موبائل نمبر:</label>
+                <input type="tel" id="drvPayPhone" placeholder="03001234567">
+            </div>
+            <div class="form-group" style="text-align:right;">
+                <label>ٹرانزیکشن ID (TID) یا بھیجنے والا نمبر:</label>
+                <input type="text" id="drvPayTid" placeholder="مثلاً TID 84729104">
+            </div>
+            <button type="button" class="btn btn-success" onclick="submitPaymentRequest('driver')">ادائیگی کی درخواست بھیجیں</button>
+            <button type="button" class="btn btn-whatsapp btn-sm" onclick="sendPaymentWhatsapp('driver')">واٹس ایپ پر رسید بھیجیں</button>
+        </div>
+
+        <!-- ڈرائیور پینڈنگ اسکرین -->
+        <div id="driverPendingBox" class="pending-box" style="display:none;">
+            <span class="status-badge badge-pending">تصدیق باقی ہے</span>
+            <h3 style="margin:5px 0; color:#0369a1;">ایڈمن کی منظوری کا انتظار ہے</h3>
+            <p style="font-size:12px; margin:5px 0;">آپ کی <strong id="drvPendingFee">50</strong> روپے کی درخواست ایڈمن کو بھیج دی گئی ہے۔ منظوری ملتے ہی ڈرائیور پورٹل خودکار کھل جائے گا۔</p>
+            <button type="button" class="btn btn-primary btn-sm" onclick="renderAll()">اسٹیٹس چیک کریں (Refresh)</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="cancelOwnPending('driver')">درخواست منسوخ کریں</button>
+        </div>
+
+        <!-- ڈرائیور اصل پورٹل -->
+        <div id="driverActivePortal" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span class="status-badge badge-active" id="drvAccessBadge">ڈرائیور پاس فعال ہے</span>
+                <span style="font-size:11px; color:#555;" id="drvTimerText"></span>
+            </div>
+
+            <div class="card" style="background:#f0f9ff; border-color:#bae6fd; margin-top:0;">
+                <div class="row">
+                    <div class="col form-group">
+                        <label>ڈرائیور کا نام:</label>
+                        <input type="text" id="drvName" placeholder="اپنا نام لکھیں" onchange="saveDriverProfile()">
+                    </div>
+                    <div class="col form-group">
+                        <label>موبائل نمبر:</label>
+                        <input type="tel" id="drvPhone" placeholder="03001234567" onchange="saveDriverProfile()">
+                    </div>
+                </div>
+                <div class="form-group search-wrapper" style="margin-bottom:0;">
+                    <label>آپ کی گاڑی کا نام و ماڈل:</label>
+                    <input type="text" id="drvCarSearch" placeholder="گاڑی سرچ کریں (مثلاً Alto, Corolla...)" onfocus="showCarList('drv')" oninput="filterCarList('drv')" onchange="saveDriverProfile()">
+                    <div id="drvCarList" class="car-dropdown-list"></div>
+                </div>
+            </div>
+
+            <h4 style="margin:10px 0 4px 0; border-bottom:1px solid #ddd; padding-bottom:4px;">دستیاب کسٹمر بکنگز:</h4>
+            <div id="driverBookingsList"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 3. ایڈمن پینل ==================== -->
+    <div id="sectionAdmin" class="section">
+        <div class="admin-stat-grid">
+            <div class="admin-stat">
+                <span style="font-size:11px;">کل وصول شدہ رقم</span>
+                <strong id="adminTotalRevenue">0 روپے</strong>
+            </div>
+            <div class="admin-stat">
+                <span style="font-size:11px;">کل بکنگز</span>
+                <strong id="adminTotalBookings">0</strong>
+            </div>
+        </div>
+
+        <!-- کسٹمر اور ڈرائیور پاس فیس کنٹرول (الگ الگ) -->
+        <div class="fee-control-card">
+            <h4 style="margin:0 0 8px 0; color:#1e293b;">24 گھنٹے پاس فیس کنٹرول (0 = مفت رسائی)</h4>
+            <div class="row">
+                <div class="col form-group" style="margin-bottom:4px;">
+                    <label>کسٹمر پاس فیس (روپے):</label>
+                    <input type="number" id="adminCustFeeInput" min="0" value="50">
+                </div>
+                <div class="col form-group" style="margin-bottom:4px;">
+                    <label>ڈرائیور پاس فیس (روپے):</label>
+                    <input type="number" id="adminDrvFeeInput" min="0" value="50">
+                </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="updatePassFees()">فیس محفوظ کریں</button>
+            <div style="font-size:11px; color:#475569; margin-top:4px;">نوٹ: جس پورٹل کی فیس <strong>0</strong> ہوگی، وہ بغیر ادائیگی کے خودکار کھل جائے گا۔</div>
+        </div>
+
+        <!-- پاس ورڈ تبدیل کرنے کا آپشن -->
+        <div class="fee-control-card">
+            <h4 style="margin:0 0 6px 0; color:#1e293b;">ایڈمن پاس ورڈ تبدیل کریں</h4>
+            <div class="row">
+                <div class="col">
+                    <input type="password" id="newAdminPassInput" placeholder="نیا پاس ورڈ لکھیں">
+                </div>
+                <div style="width:90px;">
+                    <button type="button" class="btn btn-warning btn-sm" style="margin-top:0;" onclick="changeAdminPassword()">تبدیل کریں</button>
+                </div>
+            </div>
+        </div>
+
+        <h4 style="margin:10px 0 4px 0; border-bottom:1px solid #ddd; padding-bottom:4px;">ادائیگی کی درخواستیں (منظور یا منسوخ کریں):</h4>
+        <div id="adminRequestsList"></div>
+
+        <button type="button" class="btn btn-danger btn-sm" style="margin-top:12px;" onclick="lockAdminPanel()">ایڈمن پینل بند (Lock) کریں</button>
+    </div>
+</div>
+
+<!-- خفیہ ایڈمن لاگ ان اور ریسیٹ ماڈل -->
+<div class="modal-overlay" id="adminLoginModal">
+    <div class="modal-box">
+        <h3 style="margin:0 0 8px 0; color:#6b21a8;">ایڈمن لاگ ان</h3>
+        <div id="loginView">
+            <p style="font-size:12px; color:#555; margin-bottom:8px;">ایڈمن پینل کھولنے کے لیے پاس ورڈ درج کریں (ڈیفالٹ: 1234)</p>
+            <input type="password" id="adminPassAttempt" placeholder="پاس ورڈ درج کریں" style="text-align:center; margin-bottom:8px;">
+            <button type="button" class="btn btn-primary" onclick="verifyAdminLogin()">لاگ ان کریں</button>
+            <button type="button" class="btn btn-sm" style="background:none; color:#dc3545; text-decoration:underline;" onclick="showResetView()">پاس ورڈ بھول گئے؟ ریسیٹ کریں</button>
+        </div>
+
+        <div id="resetView" style="display:none;">
+            <p style="font-size:12px; color:#555; margin-bottom:6px;">تصدیق کے لیے ایڈمن کا رجسٹرڈ JazzCash نمبر درج کریں:</p>
+            <input type="tel" id="resetVerifyPhone" placeholder="03003743537" style="text-align:center; margin-bottom:6px;">
+            <input type="password" id="resetNewPass" placeholder="نیا پاس ورڈ لکھیں" style="text-align:center; margin-bottom:8px;">
+            <button type="button" class="btn btn-success" onclick="resetAdminPassword()">پاس ورڈ ریسیٹ کریں</button>
+            <button type="button" class="btn btn-sm" style="background:none; color:#555;" onclick="showLoginView()">واپس لاگ ان پر جائیں</button>
+        </div>
+
+        <button type="button" class="btn btn-sm" style="background:#eee; color:#333; margin-top:8px;" onclick="closeAdminModal()">بند کریں</button>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const ADMIN_JAZZCASH = "03003743537";
+    const CARS_LIST = [
+        "Suzuki Alto 660cc (AC)",
+        "Suzuki Cultus",
+        "Suzuki Wagon R",
+        "Suzuki Mehran",
+        "Suzuki Bolan (Carry)",
+        "Suzuki Every",
+        "Toyota Corolla (GLi / XLi)",
+        "Toyota Yaris",
+        "Toyota Vitz",
+        "Toyota Passo",
+        "Toyota Aqua",
+        "Toyota Prius",
+        "Toyota Hiace (Grand Cabin)",
+        "Toyota Coaster",
+        "Honda Civic",
+        "Honda City",
+        "Honda BR-V",
+        "Daihatsu Mira",
+        "Daihatsu Cuore",
+        "Kia Picanto",
+        "Kia Sportage",
+        "Hyundai Tucson",
+        "Changan Karvaan"
+    ];
+
+    // ڈیفالٹ اسٹیٹ لوڈ کریں
+    let appState = JSON.parse(localStorage.getItem('kcs_v6_state')) || {
+        adminPassword: "1234",
+        customerFee: 50,
+        driverFee: 50,
+        totalRevenue: 0,
+        customerAccess: { status: 'none', expiresAt: 0, name: '', phone: '', tid: '', fee: 50 },
+        driverAccess: { status: 'none', expiresAt: 0, name: '', phone: '', tid: '', fee: 50 },
+        driverProfile: { name: '', phone: '', car: 'Toyota Corolla (GLi / XLi)' },
+        paymentRequests: [],
+        bookings: []
+    };
+
+    function saveState() {
+        localStorage.setItem('kcs_v6_state', JSON.stringify(appState));
+    }
+
+    // 7 کلکس پر ایڈمن پینل
+    let clickCount = 0;
+    let clickTimer = null;
+    function handleSecretClick() {
+        clickCount++;
+        clearTimeout(clickTimer);
+        clickTimer = setTimeout(() => { clickCount = 0; }, 3000);
+        if (clickCount >= 7) {
+            clickCount = 0;
+            showLoginView();
+            document.getElementById('adminLoginModal').style.display = 'flex';
+        }
+    }
+
+    function showLoginView() {
+        document.getElementById('loginView').style.display = 'block';
+        document.getElementById('resetView').style.display = 'none';
+        document.getElementById('adminPassAttempt').value = '';
+    }
+
+    function showResetView() {
+        document.getElementById('loginView').style.display = 'none';
+        document.getElementById('resetView').style.display = 'block';
+    }
+
+    function closeAdminModal() {
+        document.getElementById('adminLoginModal').style.display = 'none';
+    }
+
+    function verifyAdminLogin() {
+        const entered = document.getElementById('adminPassAttempt').value;
+        if (entered === appState.adminPassword) {
+            closeAdminModal();
+            document.getElementById('tabAdmin').style.display = 'inline-block';
+            switchTab('admin');
+        } else {
+            alert("غلط پاس ورڈ! دوبارہ کوشش کریں۔");
+        }
+    }
+
+    function resetAdminPassword() {
+        const phone = document.getElementById('resetVerifyPhone').value.replace(/\s+/g, '');
+        const newPass = document.getElementById('resetNewPass').value.trim();
+        if (phone === ADMIN_JAZZCASH) {
+            if (newPass.length < 4) {
+                alert("نیا پاس ورڈ کم از کم 4 ہندسوں کا رکھیں۔");
+                return;
+            }
+            appState.adminPassword = newPass;
+            saveState();
+            alert("پاس ورڈ کامیابی سے ریسیٹ ہو گیا ہے!");
+            showLoginView();
+        } else {
+            alert("ایڈمن کا JazzCash نمبر درست نہیں ہے۔");
+        }
+    }
+
+    function changeAdminPassword() {
+        const newPass = document.getElementById('newAdminPassInput').value.trim();
+        if (newPass.length < 4) {
+            alert("نیا پاس ورڈ کم از کم 4 ہندسوں کا لکھیں۔");
+            return;
+        }
+        appState.adminPassword = newPass;
+        saveState();
+        document.getElementById('newAdminPassInput').value = '';
+        alert("ایڈمن پاس ورڈ تبدیل کر دیا گیا ہے۔");
+    }
+
+    function lockAdminPanel() {
+        document.getElementById('tabAdmin').style.display = 'none';
+        switchTab('customer');
+    }
+
+    // الگ الگ پاس فیس سیٹ کرنا
+    function updatePassFees() {
+        const cFee = parseInt(document.getElementById('adminCustFeeInput').value);
+        const dFee = parseInt(document.getElementById('adminDrvFeeInput').value);
+        if (isNaN(cFee) || cFee < 0 || isNaN(dFee) || dFee < 0) {
+            alert("براہِ کرم درست فیس درج کریں (0 یا اس سے زیادہ)۔");
+            return;
+        }
+        appState.customerFee = cFee;
+        appState.driverFee = dFee;
+        saveState();
+        renderAll();
+        alert(`فیس محفوظ کر دی گئی!
+کسٹمر فیس: ${cFee} روپے
+ڈرائیور فیس: ${dFee} روپے`);
+    }
+
+    // ٹیب سوئچنگ
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+
+        if (tab === 'customer') {
+            document.getElementById('tabCustomer').classList.add('active');
+            document.getElementById('sectionCustomer').classList.add('active');
+            setTimeout(() => { if (map) map.invalidateSize(); }, 200);
+        } else if (tab === 'driver') {
+            document.getElementById('tabDriver').classList.add('active');
+            document.getElementById('sectionDriver').classList.add('active');
+        } else if (tab === 'admin') {
+            document.getElementById('tabAdmin').classList.add('active');
+            document.getElementById('sectionAdmin').classList.add('active');
+        }
+        renderAll();
+    }
+
+    function copyNumber() {
+        navigator.clipboard.writeText(ADMIN_JAZZCASH);
+        alert("JazzCash نمبر کاپی ہو گیا: " + ADMIN_JAZZCASH);
+    }
+
+    // ادائیگی کی درخواست جمع کرانا
+    function submitPaymentRequest(role) {
+        const fee = role === 'customer' ? appState.customerFee : appState.driverFee;
+        const name = document.getElementById(role === 'customer' ? 'custPayName' : 'drvPayName').value.trim();
+        const phone = document.getElementById(role === 'customer' ? 'custPayPhone' : 'drvPayPhone').value.trim();
+        const tid = document.getElementById(role === 'customer' ? 'custPayTid' : 'drvPayTid').value.trim();
+
+        if (!name || !phone || !tid) {
+            alert("براہِ کرم نام، موبائل نمبر اور ٹرانزیکشن ID لازمی لکھیں۔");
+            return;
+        }
+
+        const reqId = 'REQ_' + Date.now();
+        const reqObj = {
+            id: reqId,
+            role: role,
+            name: name,
+            phone: phone,
+            tid: tid,
+            amount: fee,
+            status: 'pending',
+            time: new Date().toLocaleTimeString()
+        };
+
+        appState.paymentRequests.unshift(reqObj);
+        if (role === 'customer') {
+            appState.customerAccess = { status: 'pending', reqId: reqId, name, phone, tid, fee };
+            document.getElementById('custName').value = name;
+            document.getElementById('custPhone').value = phone;
+        } else {
+            appState.driverAccess = { status: 'pending', reqId: reqId, name, phone, tid, fee };
+            appState.driverProfile.name = name;
+            appState.driverProfile.phone = phone;
+        }
+
+        saveState();
+        renderAll();
+    }
+
+    function sendPaymentWhatsapp(role) {
+        const fee = role === 'customer' ? appState.customerFee : appState.driverFee;
+        const name = document.getElementById(role === 'customer' ? 'custPayName' : 'drvPayName').value.trim() || "صارف";
+        const tid = document.getElementById(role === 'customer' ? 'custPayTid' : 'drvPayTid').value.trim() || "N/A";
+        const roleUrdu = role === 'customer' ? "کسٹمر" : "ڈرائیور";
+        const msg = `السلام علیکم! میں نے کراچی کار سروس (${roleUrdu} پاس) کے لیے ${fee} روپے JazzCash کر دیے ہیں۔
+نام: ${name}
+TID: ${tid}
+براہِ کرم میرا پاس ایکٹیو کر دیں۔`;
+        window.open(`https://wa.me/923003743537?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function cancelOwnPending(role) {
+        if (role === 'customer') {
+            const reqId = appState.customerAccess.reqId;
+            appState.paymentRequests = appState.paymentRequests.filter(r => r.id !== reqId);
+            appState.customerAccess = { status: 'none', expiresAt: 0 };
+        } else {
+            const reqId = appState.driverAccess.reqId;
+            appState.paymentRequests = appState.paymentRequests.filter(r => r.id !== reqId);
+            appState.driverAccess = { status: 'none', expiresAt: 0 };
+        }
+        saveState();
+        renderAll();
+    }
+
+    // ایڈمن منظوری اور منسوخی
+    function approveRequest(reqId) {
+        const req = appState.paymentRequests.find(r => r.id === reqId);
+        if (!req || req.status !== 'pending') return;
+
+        req.status = 'approved';
+        appState.totalRevenue += Number(req.amount);
+        const expiry = Date.now() + (24 * 60 * 60 * 1000);
+
+        if (req.role === 'customer') {
+            appState.customerAccess = {
+                status: 'approved',
+                expiresAt: expiry,
+                name: req.name,
+                phone: req.phone,
+                fee: req.amount
+            };
+        } else {
+            appState.driverAccess = {
+                status: 'approved',
+                expiresAt: expiry,
+                name: req.name,
+                phone: req.phone,
+                fee: req.amount
+            };
+        }
+
+        saveState();
+        renderAll();
+    }
+
+    function rejectRequest(reqId) {
+        const req = appState.paymentRequests.find(r => r.id === reqId);
+        if (!req) return;
+
+        req.status = 'rejected';
+        if (req.role === 'customer' && appState.customerAccess.reqId === reqId) {
+            appState.customerAccess = { status: 'none', expiresAt: 0 };
+        }
+        if (req.role === 'driver' && appState.driverAccess.reqId === reqId) {
+            appState.driverAccess = { status: 'none', expiresAt: 0 };
+        }
+
+        saveState();
+        renderAll();
+    }
+
+    // گاڑی سرچ بار فنکشنز
+    function showCarList(prefix) {
+        filterCarList(prefix);
+        document.getElementById(prefix + 'CarList').style.display = 'block';
+    }
+
+    function filterCarList(prefix) {
+        const input = document.getElementById(prefix + 'CarSearch').value.toLowerCase();
+        const listEl = document.getElementById(prefix + 'CarList');
+        listEl.innerHTML = '';
+        const filtered = CARS_LIST.filter(c => c.toLowerCase().includes(input));
+        filtered.forEach(car => {
+            const div = document.createElement('div');
+            div.innerText = car;
+            div.onclick = () => {
+                document.getElementById(prefix + 'CarSearch').value = car;
+                listEl.style.display = 'none';
+                if (prefix === 'drv') saveDriverProfile();
+            };
+            listEl.appendChild(div);
+        });
+        listEl.style.display = filtered.length ? 'block' : 'none';
+    }
+
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.search-wrapper')) {
+            document.querySelectorAll('.car-dropdown-list').forEach(el => el.style.display = 'none');
+        }
+    });
+
+    function saveDriverProfile() {
+        appState.driverProfile = {
+            name: document.getElementById('drvName').value.trim(),
+            phone: document.getElementById('drvPhone').value.trim(),
+            car: document.getElementById('drvCarSearch').value.trim()
+        };
+        saveState();
+    }
+
+    // میپ سیٹ اپ
+    let map, pickupMarker, dropoffMarker, routeLine;
+    let pickupCoords = [24.8607, 67.0011]; // کراچی
+    let dropoffCoords = [25.3960, 68.3578]; // حیدرآباد
+    let currentDistance = 163;
+
+    function initMap() {
+        map = L.map('map').setView([25.1, 67.6], 8);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+
+        pickupMarker = L.marker(pickupCoords, { draggable: true }).addTo(map).bindPopup("پک اپ");
+        dropoffMarker = L.marker(dropoffCoords, { draggable: true }).addTo(map).bindPopup("ڈراپ آف");
+        routeLine = L.polyline([pickupCoords, dropoffCoords], { color: '#0d6efd', weight: 4 }).addTo(map);
+
+        pickupMarker.on('dragend', () => {
+            const p = pickupMarker.getLatLng();
+            pickupCoords = [p.lat, p.lng];
+            updateDistanceDisplay();
+        });
+
+        dropoffMarker.on('dragend', () => {
+            const d = dropoffMarker.getLatLng();
+            dropoffCoords = [d.lat, d.lng];
+            updateDistanceDisplay();
+        });
+
+        updateDistanceDisplay();
+    }
+
+    function updateDistanceDisplay() {
+        routeLine.setLatLngs([pickupCoords, dropoffCoords]);
+        map.fitBounds(routeLine.getBounds(), { padding: [25, 25] });
+
+        const R = 6371;
+        const dLat = (dropoffCoords[0] - pickupCoords[0]) * Math.PI / 180;
+        const dLon = (dropoffCoords[1] - pickupCoords[1]) * Math.PI / 180;
+        const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                  Math.cos(pickupCoords[0] * Math.PI / 180) * Math.cos(dropoffCoords[0] * Math.PI / 180) *
+                  Math.sin(dLon/2) * Math.sin(dLon/2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        currentDistance = Math.round(R * c * 1.18);
+        document.getElementById('distanceText').innerText = currentDistance + " کلومیٹر";
+    }
+
+    async function searchLocationsOnMap() {
+        const pText = document.getElementById('pickupInput').value.trim();
+        const dText = document.getElementById('dropoffInput').value.trim();
+        if (!pText || !dText) {
+            alert("پک اپ اور ڈراپ آف دونوں لوکیشنز لکھیں۔");
+            return;
+        }
+        try {
+            const [res1, res2] = await Promise.all([
+                fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(pText + ' Pakistan')}`).then(r => r.json()),
+                fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(dText + ' Pakistan')}`).then(r => r.json())
+            ]);
+            if (res1.length > 0) {
+                pickupCoords = [parseFloat(res1[0].lat), parseFloat(res1[0].lon)];
+                pickupMarker.setLatLng(pickupCoords);
+            }
+            if (res2.length > 0) {
+                dropoffCoords = [parseFloat(res2[0].lat), parseFloat(res2[0].lon)];
+                dropoffMarker.setLatLng(dropoffCoords);
+            }
+            updateDistanceDisplay();
+        } catch (err) {
+            alert("لوکیشن تلاش کرنے میں مسئلہ ہوا، آپ میپ پر پن کھینچ کر بھی سیٹ کر سکتے ہیں۔");
+        }
+    }
+
+    // بکنگ پوسٹ کرنا
+    function postBooking() {
+        const name = document.getElementById('custName').value.trim();
+        const phone = document.getElementById('custPhone').value.trim();
+        const car = document.getElementById('custCarSearch').value.trim() || "کوئی بھی گاڑی";
+        const pickup = document.getElementById('pickupInput').value.trim();
+        const dropoff = document.getElementById('dropoffInput').value.trim();
+        const fare = document.getElementById('custOfferFare').value.trim();
+
+        if (!name || !phone || !pickup || !dropoff || !fare) {
+            alert("براہِ کرم تمام خانے پُر کریں۔");
+            return;
+        }
+
+        const booking = {
+            id: 'BK_' + Date.now(),
+            custName: name,
+            custPhone: phone,
+            car: car,
+            pickup: pickup,
+            dropoff: dropoff,
+            distance: currentDistance,
+            fare: fare,
+            status: 'open',
+            driver: null,
+            counterOffer: null
+        };
+
+        appState.bookings.unshift(booking);
+        saveState();
+        renderAll();
+        alert("آپ کی بکنگ پوسٹ ہو گئی ہے! ڈرائیورز اب اسے دیکھ سکتے ہیں۔");
+    }
+
+    // ڈرائیور ایکشنز
+    function acceptRide(bkId) {
+        saveDriverProfile();
+        const drv = appState.driverProfile;
+        if (!drv.name || !drv.phone) {
+            alert("پہلے اوپر اپنا نام اور موبائل نمبر لکھیں۔");
+            return;
+        }
+        const bk = appState.bookings.find(b => b.id === bkId);
+        if (!bk) return;
+
+        bk.status = 'accepted';
+        bk.driver = { name: drv.name, phone: drv.phone, car: drv.car || "کار" };
+        bk.counterOffer = null;
+        saveState();
+        renderAll();
+    }
+
+    function sendCounterOffer(bkId) {
+        saveDriverProfile();
+        const drv = appState.driverProfile;
+        if (!drv.name || !drv.phone) {
+            alert("پہلے اوپر اپنا نام اور موبائل نمبر لکھیں۔");
+            return;
+        }
+        const newFare = prompt("اپنا نیا کرایہ (روپے میں) درج کریں:");
+        if (!newFare || isNaN(newFare) || Number(newFare) <= 0) return;
+
+        const bk = appState.bookings.find(b => b.id === bkId);
+        if (!bk) return;
+
+        bk.counterOffer = {
+            driverName: drv.name,
+            driverPhone: drv.phone,
+            driverCar: drv.car || "کار",
+            amount: Number(newFare)
+        };
+        saveState();
+        renderAll();
+    }
+
+    function respondCounterOffer(bkId, accept) {
+        const bk = appState.bookings.find(b => b.id === bkId);
+        if (!bk || !bk.counterOffer) return;
+
+        if (accept) {
+            bk.fare = bk.counterOffer.amount;
+            bk.status = 'accepted';
+            bk.driver = {
+                name: bk.counterOffer.driverName,
+                phone: bk.counterOffer.driverPhone,
+                car: bk.counterOffer.driverCar
+            };
+            bk.counterOffer = null;
+        } else {
+            bk.counterOffer = null;
+        }
+        saveState();
+        renderAll();
+    }
+
+    function formatWaPhone(phone) {
+        let p = phone.replace(/[^0-9]/g, '');
+        if (p.startsWith('0')) p = '92' + p.substring(1);
+        return p;
+    }
+
+    // تمام اسکرینز اپڈیٹ کرنا
+    function renderAll() {
+        const now = Date.now();
+
+        // ایکسپائری چیک کریں
+        if (appState.customerAccess.status === 'approved' && now > appState.customerAccess.expiresAt) {
+            appState.customerAccess = { status: 'none', expiresAt: 0 };
+            saveState();
+        }
+        if (appState.driverAccess.status === 'approved' && now > appState.driverAccess.expiresAt) {
+            appState.driverAccess = { status: 'none', expiresAt: 0 };
+            saveState();
+        }
+
+        // --- کسٹمر پورٹل لاجک (زیرو فیس سپورٹ کے ساتھ) ---
+        document.getElementById('custFeeDisplayText').innerText = appState.customerFee;
+        document.getElementById('custPendingFee').innerText = appState.customerAccess.fee || appState.customerFee;
+
+        if (appState.customerFee === 0) {
+            document.getElementById('customerPaywall').style.display = 'none';
+            document.getElementById('customerPendingBox').style.display = 'none';
+            document.getElementById('customerActivePortal').style.display = 'block';
+            document.getElementById('custAccessBadge').className = 'status-badge badge-free';
+            document.getElementById('custAccessBadge').innerText = 'مفت رسائی فعال ہے (فیس: 0 روپے)';
+            document.getElementById('custTimerText').innerText = '';
+            setTimeout(() => { if (map) map.invalidateSize(); }, 100);
+        } else if (appState.customerAccess.status === 'approved') {
+            document.getElementById('customerPaywall').style.display = 'none';
+            document.getElementById('customerPendingBox').style.display = 'none';
+            document.getElementById('customerActivePortal').style.display = 'block';
+            document.getElementById('custAccessBadge').className = 'status-badge badge-active';
+            document.getElementById('custAccessBadge').innerText = 'پاس فعال ہے (24 گھنٹے)';
+            const hrsLeft = Math.max(1, Math.ceil((appState.customerAccess.expiresAt - now) / (1000 * 60 * 60)));
+            document.getElementById('custTimerText').innerText = `باقی وقت: ${hrsLeft} گھنٹے`;
+            if (appState.customerAccess.name && !document.getElementById('custName').value) {
+                document.getElementById('custName').value = appState.customerAccess.name;
+                document.getElementById('custPhone').value = appState.customerAccess.phone;
+            }
+            setTimeout(() => { if (map) map.invalidateSize(); }, 100);
+        } else if (appState.customerAccess.status === 'pending') {
+            document.getElementById('customerPaywall').style.display = 'none';
+            document.getElementById('customerPendingBox').style.display = 'block';
+            document.getElementById('customerActivePortal').style.display = 'none';
+        } else {
+            document.getElementById('customerPaywall').style.display = 'block';
+            document.getElementById('customerPendingBox').style.display = 'none';
+            document.getElementById('customerActivePortal').style.display = 'none';
+        }
+
+        // --- ڈرائیور پورٹل لاجک (زیرو فیس سپورٹ کے ساتھ) ---
+        document.getElementById('drvFeeDisplayText').innerText = appState.driverFee;
+        document.getElementById('drvPendingFee').innerText = appState.driverAccess.fee || appState.driverFee;
+
+        if (appState.driverFee === 0) {
+            document.getElementById('driverPaywall').style.display = 'none';
+            document.getElementById('driverPendingBox').style.display = 'none';
+            document.getElementById('driverActivePortal').style.display = 'block';
+            document.getElementById('drvAccessBadge').className = 'status-badge badge-free';
+            document.getElementById('drvAccessBadge').innerText = 'مفت رسائی فعال ہے (فیس: 0 روپے)';
+            document.getElementById('drvTimerText').innerText = '';
+        } else if (appState.driverAccess.status === 'approved') {
+            document.getElementById('driverPaywall').style.display = 'none';
+            document.getElementById('driverPendingBox').style.display = 'none';
+            document.getElementById('driverActivePortal').style.display = 'block';
+            document.getElementById('drvAccessBadge').className = 'status-badge badge-active';
+            document.getElementById('drvAccessBadge').innerText = 'ڈرائیور پاس فعال ہے';
+            const hrsLeft = Math.max(1, Math.ceil((appState.driverAccess.expiresAt - now) / (1000 * 60 * 60)));
+            document.getElementById('drvTimerText').innerText = `باقی وقت: ${hrsLeft} گھنٹے`;
+        } else if (appState.driverAccess.status === 'pending') {
+            document.getElementById('driverPaywall').style.display = 'none';
+            document.getElementById('driverPendingBox').style.display = 'block';
+            document.getElementById('driverActivePortal').style.display = 'none';
+        } else {
+            document.getElementById('driverPaywall').style.display = 'block';
+            document.getElementById('driverPendingBox').style.display = 'none';
+            document.getElementById('driverActivePortal').style.display = 'none';
+        }
+
+        // ڈرائیور پروفائل فیلڈز بھریں
+        if (appState.driverProfile.name) document.getElementById('drvName').value = appState.driverProfile.name;
+        if (appState.driverProfile.phone) document.getElementById('drvPhone').value = appState.driverProfile.phone;
+        if (appState.driverProfile.car) document.getElementById('drvCarSearch').value = appState.driverProfile.car;
+
+        // --- کسٹمر بکنگز لسٹ ---
+        const custListEl = document.getElementById('customerBookingsList');
+        custListEl.innerHTML = appState.bookings.length === 0 ? '<p style="color:#777; font-size:12px;">ابھی کوئی بکنگ موجود نہیں۔</p>' : '';
+        appState.bookings.forEach(bk => {
+            let statusHtml = '';
+            if (bk.status === 'accepted' && bk.driver) {
+                const waUrl = `https://wa.me/${formatWaPhone(bk.driver.phone)}?text=${encodeURIComponent('السلام علیکم! میں کراچی کار سروس کسٹمر بات کر رہا ہوں۔')}`;
+                statusHtml = `
+                    <div style="background:#d1fae5; padding:7px; border-radius:6px; margin-top:6px;">
+                        <strong style="color:#065f46;">ڈرائیور نے رائیڈ پک کر لی ہے!</strong>
+                        <p>ڈرائیور: ${bk.driver.name} (${bk.driver.car})</p>
+                        <p>فون: ${bk.driver.phone}</p>
+                        <div class="row">
+                            <a href="tel:${bk.driver.phone}" class="btn btn-primary btn-sm col">کال کریں</a>
+                            <a href="${waUrl}" target="_blank" class="btn btn-whatsapp btn-sm col">واٹس ایپ</a>
+                        </div>
+                    </div>
+                `;
+            } else if (bk.counterOffer) {
+                statusHtml = `
+                    <div class="offer-box">
+                        <strong>ڈرائیور کی جوابی آفر (Counter Offer):</strong>
+                        <p>ڈرائیور ${bk.counterOffer.driverName} (${bk.counterOffer.driverCar}) نے <strong>${bk.counterOffer.amount} روپے</strong> کی آفر دی ہے۔</p>
+                        <div class="row">
+                            <button type="button" class="btn btn-success btn-sm col" onclick="respondCounterOffer('${bk.id}', true)">قبول کریں</button>
+                            <button type="button" class="btn btn-danger btn-sm col" onclick="respondCounterOffer('${bk.id}', false)">مسترد کریں</button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                statusHtml = `<span class="status-badge badge-pending">ڈرائیور کا انتظار ہے...</span>`;
+            }
+
+            custListEl.innerHTML += `
+                <div class="card">
+                    <p><strong>روٹ:</strong> ${bk.pickup} ⬅ ${bk.dropoff} (${bk.distance} کلومیٹر)</p>
+                    <p><strong>گاڑی:</strong> ${bk.car} | <strong>کرایہ:</strong> ${bk.fare} روپے</p>
+                    ${statusHtml}
+                </div>
+            `;
+        });
+
+        // --- ڈرائیور بکنگز لسٹ ---
+        const drvListEl = document.getElementById('driverBookingsList');
+        drvListEl.innerHTML = appState.bookings.length === 0 ? '<p style="color:#777; font-size:12px;">ابھی کوئی نئی بکنگ دستیاب نہیں۔</p>' : '';
+        appState.bookings.forEach(bk => {
+            const waUrl = `https://wa.me/${formatWaPhone(bk.custPhone)}?text=${encodeURIComponent(`السلام علیکم ${bk.custName}! میں کراچی کار سروس ڈرائیور بات کر رہا ہوں۔`)}`;
+            let actionHtml = '';
+            if (bk.status === 'accepted') {
+                actionHtml = `
+                    <span class="status-badge badge-active">بکنگ کنفرم ہو چکی ہے</span>
+                    <div class="row">
+                        <a href="tel:${bk.custPhone}" class="btn btn-primary btn-sm col">کسٹمر کو کال</a>
+                        <a href="${waUrl}" target="_blank" class="btn btn-whatsapp btn-sm col">واٹس ایپ</a>
+                    </div>
+                `;
+            } else {
+                actionHtml = `
+                    <div class="row">
+                        <button type="button" class="btn btn-success btn-sm col" onclick="acceptRide('${bk.id}')">رائیڈ پک کریں</button>
+                        <button type="button" class="btn btn-warning btn-sm col" onclick="sendCounterOffer('${bk.id}')">کاؤنٹر آفر</button>
+                        <a href="${waUrl}" target="_blank" class="btn btn-whatsapp btn-sm col">واٹس ایپ</a>
+                    </div>
+                `;
+            }
+
+            drvListEl.innerHTML += `
+                <div class="card">
+                    <p><strong>کسٹمر:</strong> ${bk.custName} (<a href="tel:${bk.custPhone}">${bk.custPhone}</a>)</p>
+                    <p><strong>روٹ:</strong> ${bk.pickup} ⬅ ${bk.dropoff} (${bk.distance} کلومیٹر)</p>
+                    <p><strong>مطلوبہ گاڑی:</strong> ${bk.car}</p>
+                    <p><strong>کسٹمر آفر کرایہ:</strong> <strong style="color:#198754; font-size:14px;">${bk.fare} روپے</strong></p>
+                    ${actionHtml}
+                </div>
+            `;
+        });
+
+        // --- ایڈمن پینل ---
+        document.getElementById('adminTotalRevenue').innerText = appState.totalRevenue + " روپے";
+        document.getElementById('adminTotalBookings').innerText = appState.bookings.length;
+        document.getElementById('adminCustFeeInput').value = appState.customerFee;
+        document.getElementById('adminDrvFeeInput').value = appState.driverFee;
+
+        const adminReqEl = document.getElementById('adminRequestsList');
+        adminReqEl.innerHTML = appState.paymentRequests.length === 0 ? '<p style="color:#777; font-size:12px;">کوئی ادائیگی کی درخواست موجود نہیں۔</p>' : '';
+        appState.paymentRequests.forEach(req => {
+            const roleLabel = req.role === 'customer' ? 'کسٹمر' : 'ڈرائیور';
+            let btns = '';
+            if (req.status === 'pending') {
+                btns = `
+                    <div class="row">
+                        <button type="button" class="btn btn-success btn-sm col" onclick="approveRequest('${req.id}')">منظور کریں (24 گھنٹے)</button>
+                        <button type="button" class="btn btn-danger btn-sm col" onclick="rejectRequest('${req.id}')">منسوخ کریں</button>
+                    </div>
+                `;
+            } else if (req.status === 'approved') {
+                btns = `<span class="status-badge badge-active">منظور شدہ</span>`;
+            } else {
+                btns = `<span class="status-badge" style="background:#fee2e2; color:#991b1b;">منسوخ شدہ</span>`;
+            }
+
+            adminReqEl.innerHTML += `
+                <div class="card">
+                    <p><strong>صارف:</strong> ${req.name} (${roleLabel}) | <strong>فون:</strong> ${req.phone}</p>
+                    <p><strong>رقم:</strong> ${req.amount} روپے | <strong>TID:</strong> ${req.tid} | <strong>وقت:</strong> ${req.time}</p>
+                    ${btns}
+                </div>
+            `;
+        });
+    }
+
+    window.onload = function() {
+        initMap();
+        renderAll();
+    };
+</script>
+</body>
+</html>
