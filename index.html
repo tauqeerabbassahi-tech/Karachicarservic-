@@ -3,69 +3,193 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>پاکستان کار سروس - لائیو رائیڈ ایپ</title>
+    <meta name="theme-color" content="#01411C">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="پاکستان کار سروس">
+    <title>پاکستان کار سروس</title>
+    
+    <!-- ایپ آئیکن اور فیویکون (پاکستان کا جھنڈا) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='24' fill='%2301411C'/%3E%3Crect x='0' y='0' width='32' height='120' fill='%23FFFFFF'/%3E%3Ccircle cx='76' cy='60' r='26' fill='%23FFFFFF'/%3E%3Ccircle cx='83' cy='53' r='21' fill='%2301411C'/%3E%3Cpolygon points='88,43 91,51 99,51 93,56 95,64 88,59 81,64 83,56 77,51 85,51' fill='%23FFFFFF'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" id="appleTouchIcon" href="">
+    <link rel="manifest" id="appManifest" href="">
+
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #f4f6f9;
             margin: 0;
-            padding: 15px;
+            padding: 12px;
             color: #333;
         }
         .container {
-            max-width: 600px;
+            max-width: 560px;
             margin: auto;
             background: #fff;
-            padding: 20px;
+            padding: 16px;
             border-radius: 12px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
-        h2, h3 {
-            text-align: center;
-            color: #006633;
-            margin-bottom: 15px;
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 12px;
         }
-        label {
-            display: block;
-            margin-top: 14px;
-            font-weight: bold;
-            color: #222;
+        .pk-flag-logo {
+            width: 46px;
+            height: 32px;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            border: 1px solid #ccc;
+            flex-shrink: 0;
+        }
+        h2 {
+            margin: 0;
+            color: #01411C;
+            font-size: 22px;
+        }
+        h3 {
+            text-align: center;
+            color: #01411C;
+            font-size: 17px;
+            margin: 16px 0 8px 0;
         }
         input, select {
             width: 100%;
-            padding: 12px;
-            margin-top: 6px;
-            border: 1.5px solid #006633;
-            border-radius: 6px;
+            padding: 11px 12px;
+            margin-top: 9px;
+            border: 1.5px solid #01411C;
+            border-radius: 7px;
             box-sizing: border-box;
-            font-size: 16px;
+            font-size: 15px;
             background-color: #fff;
-            color: #333;
+            color: #222;
+        }
+        input::placeholder {
+            color: #555;
+            font-weight: 500;
         }
         select {
             font-weight: bold;
             cursor: pointer;
+            background-color: #f0f7f2;
         }
-        input[type="file"] {
-            padding: 8px;
-            background: #f9f9f9;
+        .file-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1.5px dashed #01411C;
+            border-radius: 7px;
+            padding: 8px 12px;
+            margin-top: 9px;
+            background: #f9fbf9;
+            cursor: pointer;
+            font-size: 14px;
+            color: #01411C;
+            font-weight: bold;
+        }
+        .file-box input[type="file"] {
+            display: none;
         }
         .section {
             display: none;
-            margin-top: 10px;
         }
         .section.active {
             display: block;
         }
+        .search-wrapper {
+            position: relative;
+        }
+        .suggestions-box {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border: 1.5px solid #01411C;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 190px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            display: none;
+        }
+        .suggestion-item {
+            padding: 9px 12px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            font-size: 14px;
+            color: #222;
+        }
+        .suggestion-item:hover {
+            background-color: #e6f4ea;
+        }
+        .map-mode-selector {
+            display: flex;
+            gap: 6px;
+            margin-top: 9px;
+        }
+        .mode-btn {
+            flex: 1;
+            padding: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            border: 1.5px solid #01411C;
+            background: #fff;
+            color: #01411C;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .mode-btn.active-pickup {
+            background: #01411C;
+            color: #fff;
+        }
+        .mode-btn.active-drop {
+            background: #d9534f;
+            border-color: #d9534f;
+            color: #fff;
+        }
+        #rideMap, #driverRouteMap {
+            height: 220px;
+            width: 100%;
+            margin-top: 8px;
+            border: 1.5px solid #01411C;
+            border-radius: 8px;
+            z-index: 1;
+        }
+        #driverMapModal {
+            display: none;
+            background: #eef7f0;
+            border: 2px solid #01411C;
+            border-radius: 10px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        .distance-badge {
+            text-align: center;
+            background: #fff3cd;
+            color: #856404;
+            padding: 6px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 8px;
+            display: none;
+        }
         button.action-btn {
             width: 100%;
-            padding: 12px;
-            margin-top: 15px;
-            background-color: #006633;
+            padding: 11px;
+            margin-top: 10px;
+            background-color: #01411C;
             color: white;
             border: none;
-            border-radius: 6px;
-            font-size: 16px;
+            border-radius: 7px;
+            font-size: 15px;
             font-weight: bold;
             cursor: pointer;
         }
@@ -75,79 +199,158 @@
         button.offline-btn {
             background-color: #d9534f;
         }
+        button.clear-all-btn {
+            background-color: #b52b27;
+            color: #fff;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 6px;
+        }
+        button.whatsapp-btn {
+            background-color: #25D366;
+            color: #fff;
+            padding: 9px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+            text-align: center;
+        }
+        button.map-view-btn {
+            background-color: #0275d8;
+            color: #fff;
+            padding: 8px 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 6px;
+        }
         .card {
             background: #f9f9f9;
             border: 1px solid #ddd;
-            border-right: 5px solid #006633;
+            border-right: 4px solid #01411C;
             padding: 12px;
-            margin-top: 12px;
-            border-radius: 6px;
+            margin-top: 10px;
+            border-radius: 8px;
             overflow: hidden;
+            font-size: 14px;
         }
         .driver-photo {
-            width: 65px;
-            height: 65px;
+            width: 58px;
+            height: 58px;
             border-radius: 50%;
             object-fit: cover;
-            border: 2px solid #006633;
+            border: 2px solid #01411C;
             float: left;
             margin-right: 10px;
         }
         .preview-box {
             text-align: center;
-            margin-top: 10px;
+            margin-top: 8px;
             display: none;
         }
         .preview-box img {
-            width: 90px;
-            height: 90px;
+            width: 75px;
+            height: 75px;
             border-radius: 50%;
             object-fit: cover;
-            border: 2px solid #006633;
+            border: 2px solid #01411C;
         }
         .status-badge {
             text-align: center;
-            padding: 10px;
+            padding: 8px;
             border-radius: 6px;
+            font-size: 14px;
             font-weight: bold;
-            margin-top: 12px;
-            margin-bottom: 10px;
+            margin-top: 10px;
         }
         .status-offline { background: #f8d7da; color: #721c24; }
         .status-online { background: #d4edda; color: #155724; }
         .empty-msg {
             text-align: center;
             color: #777;
-            padding: 15px;
+            padding: 10px;
+            font-size: 14px;
             font-style: italic;
+        }
+        .fare-tag {
+            display: inline-block;
+            background: #e6f4ea;
+            color: #01411C;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 5px;
+            margin-top: 4px;
+        }
+        .dist-pill {
+            display: inline-block;
+            background: #0275d8;
+            color: #fff;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>پاکستان کار سروس</h2>
+    <!-- ایپ ہیڈر اور پاکستان کا جھنڈا -->
+    <div class="app-header">
+        <svg class="pk-flag-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60">
+            <rect width="90" height="60" fill="#01411C"/>
+            <rect width="22.5" height="60" fill="#FFFFFF"/>
+            <circle cx="56" cy="30" r="16" fill="#FFFFFF"/>
+            <circle cx="60.5" cy="26" r="13" fill="#01411C"/>
+            <polygon points="64,19 65.8,24.2 71.2,24.2 66.8,27.4 68.5,32.6 64,29.4 59.5,32.6 61.2,27.4 56.8,24.2 62.2,24.2" fill="#FFFFFF"/>
+        </svg>
+        <h2>پاکستان کار سروس</h2>
+    </div>
     
-    <!-- ایک ہی لائن میں سیدھا ڈراپ ڈاؤن (تیر کے نشان والا) مینو -->
-    <label for="roleSelect">اپنا کردار منتخب کریں:</label>
+    <!-- سیدھا ڈراپ ڈاؤن -->
     <select id="roleSelect" onchange="switchRole(this.value)">
-        <option value="customer" selected>مسافر (Customer)</option>
-        <option value="driver">ڈرائیور (Driver)</option>
+        <option value="customer" selected>👤 مسافر (Customer)</option>
+        <option value="driver">🚖 ڈرائیور (Driver)</option>
     </select>
 
     <!-- مسافر سیکشن -->
     <div id="customerSection" class="section active">
-        <label>پک اپ لوکیشن (کہاں سے بیٹھنا ہے):</label>
-        <input type="text" id="custPickup" placeholder="مثلاً: شاہ فیصل کالونی، کراچی">
+        <div class="search-wrapper">
+            <input type="text" id="custPickup" placeholder="📍 پک اپ لوکیشن (لکھیں یا نقشے پر چنیں)" oninput="handlePickupInput(this.value)" autocomplete="off">
+            <div id="pickupSuggestions" class="suggestions-box"></div>
+        </div>
 
-        <label>ڈراپ آف لوکیشن (کہاں جانا ہے):</label>
-        <input type="text" id="custDrop" placeholder="مثلاً: جناح ایئرپورٹ یا حیدرآباد">
+        <div class="search-wrapper">
+            <input type="text" id="custDrop" placeholder="🏁 ڈراپ آف لوکیشن (لکھیں یا نقشے پر چنیں)" oninput="searchLocation(this.value, 'drop')" autocomplete="off">
+            <div id="dropSuggestions" class="suggestions-box"></div>
+        </div>
 
-        <label>مسافر کا موبائل نمبر (تاکہ ڈرائیور رابطہ کر سکے):</label>
-        <input type="tel" id="custPhone" placeholder="03XXXXXXXXX">
+        <div class="map-mode-selector">
+            <button type="button" id="btnModePickup" class="mode-btn active-pickup" onclick="setMapClickMode('pickup')">🟢 نقشے پر پک اپ</button>
+            <button type="button" id="btnModeDrop" class="mode-btn" onclick="setMapClickMode('drop')">🔴 نقشے پر ڈراپ آف</button>
+        </div>
 
-        <button class="action-btn gps-btn" onclick="getCustomerGPS()">📍 قریبی ڈرائیور ڈھونڈنے کے لیے میری GPS لوکیشن اپ ڈیٹ کریں</button>
-        <button class="action-btn" onclick="sendBooking()">بکنگ بھیجیں</button>
+        <div id="rideMap"></div>
+        <div id="tripDistanceBox" class="distance-badge"></div>
+
+        <!-- فالتو GPS بٹن ہٹا دیا گیا ہے: اب پک اپ لکھتے یا نقشے پر چنتے ہی قریبی ڈرائیور خودبخود اوپر آ جائیں گے -->
+
+        <input type="number" id="custFare" placeholder="💰 کرایہ آفر روپے میں (اختیاری)">
+        <input type="tel" id="custPhone" placeholder="📞 آپ کا موبائل نمبر (03XXXXXXXXX)">
+
+        <button class="action-btn" onclick="sendBooking()">✅ بکنگ ڈرائیورز کو بھیجیں</button>
 
         <h3>دستیاب آن لائن ڈرائیورز (قریبی سب سے اوپر):</h3>
         <div id="driversList" class="empty-msg">ڈرائیورز تلاش کیے جا رہے ہیں...</div>
@@ -156,42 +359,118 @@
     <!-- ڈرائیور سیکشن -->
     <div id="driverSection" class="section">
         <div id="driverStatusBox" class="status-badge status-offline">
-            آپ ابھی آف لائن ہیں (مسافروں کو نظر نہیں آ رہے)
+            آف لائن (مسافروں کو نظر نہیں آ رہے)
         </div>
 
-        <label>ڈرائیور کی سیلفی / تصویر (اختیاری - Optional):</label>
-        <input type="file" id="drvSelfieInput" accept="image/*" capture="user" onchange="previewSelfie(event)">
+        <label class="file-box">
+            <span>📸 سیلفی / تصویر اپ لوڈ کریں (اختیاری)</span>
+            <span style="background:#01411C; color:#fff; padding:4px 10px; border-radius:4px; font-size:12px;">چنیں</span>
+            <input type="file" id="drvSelfieInput" accept="image/*" capture="user" onchange="previewSelfie(event)">
+        </label>
         <div id="selfiePreviewBox" class="preview-box">
-            <img id="selfiePreviewImg" src="" alt="سیلفی پریویو">
+            <img id="selfiePreviewImg" src="" alt="تصویر">
         </div>
 
-        <label>ڈرائیور کا نام:</label>
-        <input type="text" id="drvName" placeholder="اپنا نام لکھیں">
-
-        <label>گاڑی کا نام اور ماڈل:</label>
-        <input type="text" id="drvCar" placeholder="مثلاً: Toyota Corolla GLi 2010">
-
-        <label>گاڑی کا نمبر پلیٹ:</label>
-        <input type="text" id="drvPlate" placeholder="مثلاً: ABC-123">
-
-        <label>ڈرائیور کا موبائل نمبر:</label>
-        <input type="tel" id="drvPhone" placeholder="03XXXXXXXXX">
-
-        <label>ڈرائیور کی موجودہ لوکیشن:</label>
-        <input type="text" id="drvLocationText" placeholder="علاقے کا نام یا GPS بٹن دبائیں">
+        <input type="text" id="drvName" placeholder="👤 ڈرائیور کا نام">
+        <input type="text" id="drvCar" placeholder="🚗 گاڑی اور ماڈل (مثلاً: Corolla GLi 2010)">
+        <input type="text" id="drvPlate" placeholder="🔢 نمبر پلیٹ (مثلاً: ABC-123)">
+        <input type="tel" id="drvPhone" placeholder="📞 موبائل / واٹس ایپ نمبر (03XXXXXXXXX)">
+        <input type="text" id="drvLocationText" placeholder="📍 موجودہ لوکیشن یا نیچے GPS دبائیں">
         
-        <button class="action-btn gps-btn" onclick="getDriverGPS()">📍 میری موجودہ GPS لوکیشن حاصل کریں</button>
-        <button id="goOnlineBtn" class="action-btn" onclick="goOnline()">تفصیل محفوظ کریں اور آن لائن ہوں</button>
-        <button id="goOfflineBtn" class="action-btn offline-btn" style="display:none;" onclick="goOffline()">آف لائن ہو جائیں</button>
+        <button class="action-btn gps-btn" onclick="getDriverGPS()">📡 میری GPS لوکیشن حاصل کریں</button>
+        <button id="goOnlineBtn" class="action-btn" onclick="goOnline()">🟢 آن لائن ہوں</button>
+        <button id="goOfflineBtn" class="action-btn offline-btn" style="display:none;" onclick="goOffline()">🔴 آف لائن ہو جائیں</button>
 
-        <h3>مسافروں کی لائیو بکنگز:</h3>
+        <!-- ڈرائیور کے لیے مسافر کی پک اپ اور ڈراپ آف لوکیشن دیکھنے والا نقشہ -->
+        <div id="driverMapModal">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <strong style="color:#01411C; font-size:14px;">🗺️ مسافر کا پک اپ اور ڈراپ آف راستہ</strong>
+                <button onclick="closeDriverMap()" style="background:#d9534f; color:#fff; border:none; border-radius:4px; padding:3px 8px; cursor:pointer; font-weight:bold;">بند کریں ✖</button>
+            </div>
+            <div id="driverRouteInfo" style="font-size:13px; margin-bottom:5px; color:#222;"></div>
+            <div id="driverRouteMap"></div>
+        </div>
+
+        <h3>لوڈ بورڈ (مسافروں کی لائیو بکنگز):</h3>
+        <button id="clearAllBookingsBtn" class="clear-all-btn" style="display:none;" onclick="clearAllBookings()">🗑️ تمام پرانی / ٹیسٹ بکنگز ایک ساتھ صاف کریں</button>
         <div id="bookingsList" class="empty-msg">ابھی کوئی بکنگ موجود نہیں ہے۔</div>
     </div>
 </div>
 
+<!-- موبائل ہوم اسکرین آئیکن (پاکستان کا جھنڈا) -->
+<script>
+    (function setupPakistanFlagAppIcon() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#01411C';
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, 130, 512);
+
+        ctx.beginPath();
+        ctx.arc(325, 256, 115, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(358, 226, 94, 0, Math.PI * 2);
+        ctx.fillStyle = '#01411C';
+        ctx.fill();
+
+        function drawStar(cx, cy, spikes, outerRadius, innerRadius) {
+            let rot = Math.PI / 2 * 3;
+            let x = cx, y = cy;
+            let step = Math.PI / spikes;
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - outerRadius);
+            for (let i = 0; i < spikes; i++) {
+                x = cx + Math.cos(rot) * outerRadius;
+                y = cy + Math.sin(rot) * outerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+
+                x = cx + Math.cos(rot) * innerRadius;
+                y = cy + Math.sin(rot) * innerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+            }
+            ctx.lineTo(cx, cy - outerRadius);
+            ctx.closePath();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+        }
+        drawStar(382, 198, 5, 42, 17);
+
+        const pngIconUrl = canvas.toDataURL('image/png');
+        const appleIcon = document.getElementById('appleTouchIcon');
+        if (appleIcon) appleIcon.href = pngIconUrl;
+
+        const manifestObj = {
+            name: "پاکستان کار سروس",
+            short_name: "پاکستان کار سروس",
+            start_url: window.location.href,
+            display: "standalone",
+            background_color: "#01411C",
+            theme_color: "#01411C",
+            icons: [{ src: pngIconUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+        const manifestLink = document.getElementById('appManifest');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+    })();
+</script>
+
+<!-- Leaflet Map JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, set, push, onValue, remove, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyAyiQeQg-1MkkFjnSNUwRMjQwz8msSwFlA",
@@ -207,13 +486,285 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    let custCoords = null;
+    let pickupCoords = null;
+    let dropCoords = null;
     let drvCoords = null;
+    let mapClickMode = 'pickup';
     let compressedSelfieBase64 = "";
     let currentDriverId = localStorage.getItem('driverId') || 'drv_' + Date.now();
     localStorage.setItem('driverId', currentDriverId);
 
-    // ڈراپ ڈاؤن سے کردار تبدیل کریں (ایک منتخب ہو تو دوسرا غائب)
+    const driverRef = ref(db, 'online_drivers/' + currentDriverId);
+
+    // صفحہ لوڈ ہوتے ہی اس ڈیوائس کی کسی بھی پرانی اٹکی ہوئی آن لائن انٹری کو فوراً صاف کریں
+    remove(driverRef).catch(() => {});
+
+    onValue(ref(db, '.info/connected'), (snap) => {
+        if (snap.val() === true) {
+            onDisconnect(driverRef).remove();
+        }
+    });
+
+    window.addEventListener('beforeunload', () => {
+        remove(driverRef);
+    });
+
+    const defaultLat = 24.8815;
+    const defaultLng = 67.1601;
+    const map = L.map('rideMap').setView([defaultLat, defaultLng], 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+
+    const greenIcon = new L.Icon({
+        iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
+        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+        iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41]
+    });
+
+    const redIcon = new L.Icon({
+        iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+        iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41]
+    });
+
+    let pickupMarker = null;
+    let dropMarker = null;
+    let routeLine = null;
+
+    let drvMap = null;
+    let drvPickupMarker = null;
+    let drvDropMarker = null;
+    let drvRouteLine = null;
+
+    // خودکار طور پر مسافر کی موجودہ GPS لوکیشن بیک گراؤنڈ میں حاصل کریں (بغیر کسی بٹن کے)
+    // تاکہ اگر مسافر پک اپ نہ بھی لکھے تب بھی اس کے قریبی ڈرائیور خودبخود اوپر نظر آئیں
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(pos => {
+            if (!pickupCoords) {
+                pickupCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                map.setView([pickupCoords.lat, pickupCoords.lng], 13);
+                loadOnlineDrivers();
+            }
+        }, () => {});
+    }
+
+    window.showBookingOnDriverMap = function(pLat, pLng, dLat, dLng, pText, dText) {
+        const modal = document.getElementById('driverMapModal');
+        modal.style.display = 'block';
+        modal.scrollIntoView({ behavior: 'smooth' });
+
+        document.getElementById('driverRouteInfo').innerHTML = `
+            🟢 <strong>پک اپ:</strong> ${pText}<br>
+            🔴 <strong>ڈراپ آف:</strong> ${dText}
+        `;
+
+        if (!drvMap) {
+            drvMap = L.map('driverRouteMap').setView([defaultLat, defaultLng], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(drvMap);
+        }
+
+        setTimeout(() => {
+            drvMap.invalidateSize();
+            if (drvPickupMarker) drvMap.removeLayer(drvPickupMarker);
+            if (drvDropMarker) drvMap.removeLayer(drvDropMarker);
+            if (drvRouteLine) drvMap.removeLayer(drvRouteLine);
+
+            const boundsPoints = [];
+            if (pLat && pLng) {
+                drvPickupMarker = L.marker([pLat, pLng], { icon: greenIcon }).addTo(drvMap).bindPopup("🟢 پک اپ: " + pText).openPopup();
+                boundsPoints.push([pLat, pLng]);
+            }
+            if (dLat && dLng) {
+                drvDropMarker = L.marker([dLat, dLng], { icon: redIcon }).addTo(drvMap).bindPopup("🔴 ڈراپ آف: " + dText);
+                boundsPoints.push([dLat, dLng]);
+            }
+            if (boundsPoints.length === 2) {
+                drvRouteLine = L.polyline(boundsPoints, { color: '#01411C', weight: 4, dashArray: '6, 6' }).addTo(drvMap);
+                drvMap.fitBounds(drvRouteLine.getBounds(), { padding: [35, 35] });
+            } else if (boundsPoints.length === 1) {
+                drvMap.setView(boundsPoints[0], 15);
+            }
+        }, 200);
+    };
+
+    window.closeDriverMap = function() {
+        document.getElementById('driverMapModal').style.display = 'none';
+    };
+
+    window.setMapClickMode = function(mode) {
+        mapClickMode = mode;
+        const btnP = document.getElementById('btnModePickup');
+        const btnD = document.getElementById('btnModeDrop');
+
+        if (mode === 'pickup') {
+            btnP.className = 'mode-btn active-pickup';
+            btnD.className = 'mode-btn';
+        } else {
+            btnP.className = 'mode-btn';
+            btnD.className = 'mode-btn active-drop';
+        }
+    };
+
+    function updateRouteAndDistance() {
+        if (routeLine) {
+            map.removeLayer(routeLine);
+            routeLine = null;
+        }
+        const distBox = document.getElementById('tripDistanceBox');
+        if (pickupCoords && dropCoords) {
+            routeLine = L.polyline([
+                [pickupCoords.lat, pickupCoords.lng],
+                [dropCoords.lat, dropCoords.lng]
+            ], { color: '#01411C', weight: 4, dashArray: '6, 6' }).addTo(map);
+            map.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
+
+            const distKm = calculateDistance(pickupCoords.lat, pickupCoords.lng, dropCoords.lat, dropCoords.lng);
+            distBox.style.display = 'block';
+            distBox.innerHTML = `📏 فاصلہ: ${distKm} کلومیٹر`;
+        } else {
+            distBox.style.display = 'none';
+        }
+    }
+
+    function setPickupPoint(lat, lng, labelText) {
+        pickupCoords = { lat: lat, lng: lng };
+        if (pickupMarker) {
+            pickupMarker.setLatLng([lat, lng]);
+        } else {
+            pickupMarker = L.marker([lat, lng], { icon: greenIcon }).addTo(map).bindPopup("پک اپ");
+        }
+        document.getElementById('custPickup').value = labelText;
+        if (!dropCoords) map.setView([lat, lng], 14);
+        updateRouteAndDistance();
+        loadOnlineDrivers();
+    }
+
+    function setDropPoint(lat, lng, labelText) {
+        dropCoords = { lat: lat, lng: lng };
+        if (dropMarker) {
+            dropMarker.setLatLng([lat, lng]);
+        } else {
+            dropMarker = L.marker([lat, lng], { icon: redIcon }).addTo(map).bindPopup("ڈراپ آف");
+        }
+        document.getElementById('custDrop').value = labelText;
+        if (!pickupCoords) map.setView([lat, lng], 14);
+        updateRouteAndDistance();
+    }
+
+    map.on('click', async function(e) {
+        const lat = e.latlng.lat;
+        const lng = e.latlng.lng;
+        const tempLabel = `لوکیشن (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+
+        if (mapClickMode === 'pickup') {
+            setPickupPoint(lat, lng, tempLabel);
+            setMapClickMode('drop');
+        } else {
+            setDropPoint(lat, lng, tempLabel);
+        }
+
+        try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=en`);
+            const data = await res.json();
+            if (data && data.display_name) {
+                const shortName = data.display_name.split(',').slice(0, 3).join(',');
+                if (tempLabel === document.getElementById('custPickup').value) {
+                    document.getElementById('custPickup').value = shortName;
+                } else if (tempLabel === document.getElementById('custDrop').value) {
+                    document.getElementById('custDrop').value = shortName;
+                }
+            }
+        } catch (err) {}
+    });
+
+    // پک اپ لکھنے پر سرچ لسٹ دکھائیں اور خودکار کوآرڈینیٹس نکال کر قریبی ڈرائیورز اپ ڈیٹ کریں
+    let pickupGeocodeTimeout = null;
+    window.handlePickupInput = function(value) {
+        searchLocation(value, 'pickup');
+        clearTimeout(pickupGeocodeTimeout);
+        if (value.trim().length < 3) return;
+
+        // اگر مسافر لسٹ پر کلک کیے بغیر صرف نام لکھ کر رک جائے تو بھی خودکار کوآرڈینیٹس لے کر قریبی ڈرائیور دکھائے
+        pickupGeocodeTimeout = setTimeout(async () => {
+            try {
+                const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=pk&limit=1&q=${encodeURIComponent(value)}`;
+                const res = await fetch(url);
+                const results = await res.json();
+                if (results && results.length > 0) {
+                    const lat = parseFloat(results[0].lat);
+                    const lng = parseFloat(results[0].lon);
+                    pickupCoords = { lat: lat, lng: lng };
+                    if (pickupMarker) {
+                        pickupMarker.setLatLng([lat, lng]);
+                    } else {
+                        pickupMarker = L.marker([lat, lng], { icon: greenIcon }).addTo(map).bindPopup("پک اپ");
+                    }
+                    if (!dropCoords) map.setView([lat, lng], 14);
+                    updateRouteAndDistance();
+                    loadOnlineDrivers();
+                }
+            } catch (err) {}
+        }, 900);
+    };
+
+    let searchTimeout = null;
+    window.searchLocation = function(query, type) {
+        clearTimeout(searchTimeout);
+        const boxId = type === 'pickup' ? 'pickupSuggestions' : 'dropSuggestions';
+        const box = document.getElementById(boxId);
+
+        if (query.trim().length < 3) {
+            box.style.display = 'none';
+            return;
+        }
+
+        searchTimeout = setTimeout(async () => {
+            try {
+                const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=pk&limit=5&q=${encodeURIComponent(query)}`;
+                const res = await fetch(url);
+                const results = await res.json();
+
+                box.innerHTML = '';
+                if (!results || results.length === 0) {
+                    box.style.display = 'none';
+                    return;
+                }
+
+                results.forEach(place => {
+                    const div = document.createElement('div');
+                    div.className = 'suggestion-item';
+                    div.innerText = place.display_name;
+                    div.onclick = function() {
+                        const lat = parseFloat(place.lat);
+                        const lng = parseFloat(place.lon);
+                        const shortName = place.display_name.split(',').slice(0, 3).join(',');
+                        if (type === 'pickup') {
+                            setPickupPoint(lat, lng, shortName);
+                        } else {
+                            setDropPoint(lat, lng, shortName);
+                        }
+                        box.style.display = 'none';
+                    };
+                    box.appendChild(div);
+                });
+                box.style.display = 'block';
+            } catch (err) {
+                box.style.display = 'none';
+            }
+        }, 400);
+    };
+
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.search-wrapper')) {
+            document.getElementById('pickupSuggestions').style.display = 'none';
+            document.getElementById('dropSuggestions').style.display = 'none';
+        }
+    });
+
     window.switchRole = function(role) {
         const custSec = document.getElementById('customerSection');
         const drvSec = document.getElementById('driverSection');
@@ -221,13 +772,13 @@
         if (role === 'customer') {
             custSec.classList.add('active');
             drvSec.classList.remove('active');
+            setTimeout(() => map.invalidateSize(), 200);
         } else if (role === 'driver') {
             drvSec.classList.add('active');
             custSec.classList.remove('active');
         }
     };
 
-    // سیلفی تصویر کو کمپریس کر کے پریویو دکھائیں تاکہ Firebase میں آسانی سے سیو ہو
     window.previewSelfie = function(event) {
         const file = event.target.files[0];
         if (!file) return;
@@ -277,39 +828,81 @@
         return (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))).toFixed(1);
     }
 
-    window.getCustomerGPS = function() {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(pos => {
-                custCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-                alert("آپ کی GPS لوکیشن اپ ڈیٹ ہو گئی ہے!");
-                loadOnlineDrivers();
-            }, () => alert("براہ کرم موبائل کی لوکیشن (GPS) آن کریں۔"));
+    function formatWhatsAppNumber(phone) {
+        let cleaned = phone.replace(/[^0-9]/g, '');
+        if (cleaned.startsWith('03')) {
+            cleaned = '92' + cleaned.substring(1);
+        } else if (cleaned.startsWith('3') && cleaned.length === 10) {
+            cleaned = '92' + cleaned;
         }
+        return cleaned;
+    }
+
+    window.sendWhatsAppToDriver = function(driverPhone, driverName) {
+        const pickup = document.getElementById('custPickup').value.trim() || "موجودہ لوکیشن";
+        const drop = document.getElementById('custDrop').value.trim() || "منزل مقصود";
+        const fare = document.getElementById('custFare').value.trim();
+        const custPhone = document.getElementById('custPhone').value.trim();
+
+        const pickupLink = pickupCoords ? `https://maps.google.com/?q=${pickupCoords.lat},${pickupCoords.lng}` : "";
+        const dropLink = dropCoords ? `https://maps.google.com/?q=${dropCoords.lat},${dropCoords.lng}` : "";
+        const fareText = fare ? `میری آفر / کرایہ: ${fare} روپے` : "براہ کرم بتائیں کہ اس کا کرایہ (Fare) کتنا ہوگا؟";
+
+        let msg = `السلام علیکم ${driverName} بھائی، مجھے پاکستان کار سروس کے ذریعے رائیڈ چاہیے:
+`;
+        msg += `📍 پک اپ: ${pickup}
+`;
+        if (pickupLink) msg += `🗺️ پک اپ میپ: ${pickupLink}
+`;
+        msg += `🏁 ڈراپ آف (یہاں تک جانا ہے): ${drop}
+`;
+        if (dropLink) msg += `🗺️ ڈراپ آف میپ: ${dropLink}
+`;
+        msg += `💰 ${fareText}
+`;
+        if (custPhone) msg += `📞 میرا نمبر: ${custPhone}`;
+
+        const waNum = formatWhatsAppNumber(driverPhone);
+        window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    window.sendWhatsAppToCustomer = function(custPhone, pickup, drop) {
+        let msg = `السلام علیکم! پاکستان کار سروس سے ڈرائیور بات کر رہا ہوں۔
+`;
+        msg += `آپ کی بکنگ (${pickup} سے ${drop} تک) موصول ہوئی ہے۔
+`;
+        msg += `اس سفر کا کرایہ (Fare) _____ روپے ہوگا۔ کیا میں پک اپ کے لیے آ جاؤں؟`;
+
+        const waNum = formatWhatsAppNumber(custPhone);
+        window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
     };
 
     window.sendBooking = function() {
         const pickup = document.getElementById('custPickup').value.trim();
         const drop = document.getElementById('custDrop').value.trim();
+        const fare = document.getElementById('custFare').value.trim();
         const phone = document.getElementById('custPhone').value.trim();
 
         if (!pickup || !drop || !phone) {
-            alert("براہ کرم پک اپ، ڈراپ آف اور موبائل نمبر مکمل لکھیں۔");
+            alert("پک اپ، ڈراپ آف اور موبائل نمبر لکھیں۔");
             return;
         }
 
-        const bookingsRef = ref(db, 'bookings');
-        push(bookingsRef, {
+        push(ref(db, 'bookings'), {
             pickup: pickup,
             drop: drop,
+            fare: fare || "ڈرائیور سے پوچھنا ہے",
             phone: phone,
+            pickupLat: pickupCoords ? pickupCoords.lat : null,
+            pickupLng: pickupCoords ? pickupCoords.lng : null,
+            dropLat: dropCoords ? dropCoords.lat : null,
+            dropLng: dropCoords ? dropCoords.lng : null,
             timestamp: Date.now()
         }).then(() => {
             alert("آپ کی بکنگ آن لائن ڈرائیورز کو بھیج دی گئی ہے!");
-            document.getElementById('custPickup').value = '';
             document.getElementById('custDrop').value = '';
-        }).catch(err => {
-            alert("بکنگ بھیجنے میں مسئلہ آیا: " + err.message);
-        });
+            document.getElementById('custFare').value = '';
+        }).catch(err => alert("مسئلہ آیا: " + err.message));
     };
 
     window.getDriverGPS = function() {
@@ -317,8 +910,8 @@
             navigator.geolocation.getCurrentPosition(pos => {
                 drvCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
                 document.getElementById('drvLocationText').value = `GPS: ${drvCoords.lat.toFixed(4)}, ${drvCoords.lng.toFixed(4)}`;
-                alert("ڈرائیور کی GPS لوکیشن حاصل کر لی گئی ہے۔");
-            }, () => alert("لوکیشن حاصل نہیں ہو سکی، براہ کرم GPS آن کریں۔"));
+                alert("GPS لوکیشن مل گئی۔");
+            }, () => alert("موبائل کی لوکیشن (GPS) آن کریں۔"));
         }
     };
 
@@ -330,11 +923,13 @@
         const locText = document.getElementById('drvLocationText').value.trim();
 
         if (!car || !plate || !phone) {
-            alert("براہ کرم گاڑی کا نام، نمبر پلیٹ اور موبائل نمبر ضرور درج کریں۔");
+            alert("گاڑی کا نام، نمبر پلیٹ اور موبائل نمبر درج کریں۔");
             return;
         }
 
-        set(ref(db, 'online_drivers/' + currentDriverId), {
+        onDisconnect(driverRef).remove();
+
+        set(driverRef, {
             name: name || "ڈرائیور",
             car: car,
             plate: plate,
@@ -347,53 +942,61 @@
             updatedAt: Date.now()
         }).then(() => {
             document.getElementById('driverStatusBox').className = "status-badge status-online";
-            document.getElementById('driverStatusBox').innerText = "آپ اب آن لائن ہیں (مسافر آپ کو دیکھ سکتے ہیں)";
+            document.getElementById('driverStatusBox').innerText = "آن لائن (ایپ بند کرنے پر خودکار آف لائن ہو جائیں گے)";
             document.getElementById('goOnlineBtn').style.display = "none";
             document.getElementById('goOfflineBtn').style.display = "block";
-        }).catch(err => {
-            alert("آن لائن ہونے میں مسئلہ آیا: " + err.message);
-        });
+        }).catch(err => alert("مسئلہ آیا: " + err.message));
     };
 
     window.goOffline = function() {
-        remove(ref(db, 'online_drivers/' + currentDriverId)).then(() => {
+        remove(driverRef).then(() => {
             document.getElementById('driverStatusBox').className = "status-badge status-offline";
-            document.getElementById('driverStatusBox').innerText = "آپ ابھی آف لائن ہیں (مسافروں کو نظر نہیں آ رہے)";
+            document.getElementById('driverStatusBox').innerText = "آف لائن (مسافروں کو نظر نہیں آ رہے)";
             document.getElementById('goOnlineBtn').style.display = "block";
             document.getElementById('goOfflineBtn').style.display = "none";
         });
     };
 
     function loadOnlineDrivers() {
-        const driversRef = ref(db, 'online_drivers');
-        onValue(driversRef, (snapshot) => {
+        onValue(ref(db, 'online_drivers'), (snapshot) => {
             const listDiv = document.getElementById('driversList');
             listDiv.innerHTML = '';
             const data = snapshot.val();
 
             if (!data) {
-                listDiv.innerHTML = '<div class="empty-msg">اس وقت کوئی آن لائن ڈرائیور دستیاب نہیں ہے۔</div>';
+                listDiv.innerHTML = '<div class="empty-msg">کوئی آن لائن ڈرائیور دستیاب نہیں ہے۔</div>';
                 return;
             }
 
             let driversArray = Object.values(data);
-            if (custCoords) {
+            if (pickupCoords) {
                 driversArray.forEach(d => {
-                    d.distance = calculateDistance(custCoords.lat, custCoords.lng, d.lat, d.lng);
+                    d.distance = parseFloat(calculateDistance(pickupCoords.lat, pickupCoords.lng, d.lat, d.lng));
                 });
                 driversArray.sort((a, b) => a.distance - b.distance);
             }
 
             driversArray.forEach(d => {
-                const distText = (d.distance && d.distance < 500) ? `(${d.distance} کلومیٹر دور)` : '';
+                const distBadge = (d.distance !== undefined && d.distance < 500) 
+                    ? `<span class="dist-pill">📍 ${d.distance} کلومیٹر قریب</span>` 
+                    : '';
                 const photoHtml = d.photo ? `<img src="${d.photo}" class="driver-photo" alt="ڈرائیور">` : '';
+                const safeName = (d.name || 'ڈرائیور').replace(/'/g, "\'");
+                const safePhone = (d.phone || '').replace(/'/g, "\'");
+                const drvMapLink = (d.lat && d.lng) 
+                    ? ` <a href="https://maps.google.com/?q=${d.lat},${d.lng}" target="_blank" style="color:#0275d8; font-weight:bold;">[میپ دیکھیں]</a>` 
+                    : '';
+
                 listDiv.innerHTML += `
                     <div class="card">
                         ${photoHtml}
-                        <strong>🚗 ${d.car}</strong> (${d.plate}) ${distText}<br>
-                        👤 ڈرائیور: ${d.name}<br>
-                        📍 لوکیشن: ${d.locationText}<br>
-                        📞 رابطہ: <a href="tel:${d.phone}">${d.phone}</a>
+                        <strong>🚗 ${d.car}</strong> (${d.plate}) ${distBadge}<br>
+                        👤 <strong>ڈرائیور:</strong> ${d.name}<br>
+                        📍 <strong>ڈرائیور لوکیشن:</strong> ${d.locationText} ${drvMapLink}<br>
+                        📞 <strong>کال:</strong> <a href="tel:${d.phone}">${d.phone}</a>
+                        <button class="whatsapp-btn" onclick="sendWhatsAppToDriver('${safePhone}', '${safeName}')">
+                            💬 واٹس ایپ پر بکنگ اور کرایہ پوچھیں
+                        </button>
                     </div>
                 `;
             });
@@ -401,24 +1004,44 @@
     }
 
     function loadBookings() {
-        const bookingsRef = ref(db, 'bookings');
-        onValue(bookingsRef, (snapshot) => {
-            const listDiv = document.getElementById('bookingsList');
-            listDiv.innerHTML = '';
+        onValue(ref(db, 'bookings'), (snapshot) => {
+            const drvListDiv = document.getElementById('bookingsList');
+            const clearAllBtn = document.getElementById('clearAllBookingsBtn');
+            drvListDiv.innerHTML = '';
             const data = snapshot.val();
 
             if (!data) {
-                listDiv.innerHTML = '<div class="empty-msg">ابھی کوئی بکنگ موجود نہیں ہے۔</div>';
+                drvListDiv.innerHTML = '<div class="empty-msg">ابھی کوئی بکنگ موجود نہیں ہے۔</div>';
+                clearAllBtn.style.display = 'none';
                 return;
             }
 
+            clearAllBtn.style.display = 'block';
+
             Object.entries(data).reverse().forEach(([id, b]) => {
-                listDiv.innerHTML += `
+                const safePhone = (b.phone || '').replace(/'/g, "\'");
+                const safePickup = (b.pickup || '').replace(/'/g, "\'");
+                const safeDrop = (b.drop || '').replace(/'/g, "\'");
+                const pLat = b.pickupLat || b.lat || null;
+                const pLng = b.pickupLng || b.lng || null;
+                const dLat = b.dropLat || null;
+                const dLng = b.dropLng || null;
+
+                const viewMapBtn = (pLat || dLat) 
+                    ? `<button class="map-view-btn" onclick="showBookingOnDriverMap(${pLat}, ${pLng}, ${dLat}, ${dLng}, '${safePickup}', '${safeDrop}')">🗺️ نقشے پر پک اپ اور ڈراپ آف لوکیشن کھولیں</button>`
+                    : '';
+
+                drvListDiv.innerHTML += `
                     <div class="card">
-                        <strong>📍 پک اپ:</strong> ${b.pickup}<br>
-                        <strong>🏁 ڈراپ آف:</strong> ${b.drop}<br>
-                        <strong>📞 مسافر نمبر:</strong> <a href="tel:${b.phone}">${b.phone}</a><br>
-                        <button onclick="deleteBooking('${id}')" style="margin-top:8px; background:#d9534f; color:#fff; border:none; padding:6px 10px; border-radius:4px; cursor:pointer;">بکنگ مکمل / ختم کریں</button>
+                        <strong>🟢 پک اپ:</strong> ${b.pickup}<br>
+                        <strong>🔴 ڈراپ آف:</strong> ${b.drop}<br>
+                        <div class="fare-tag">💰 کرایہ: ${b.fare}</div><br>
+                        <strong>📞 مسافر نمبر:</strong> <a href="tel:${b.phone}">${b.phone}</a>
+                        ${viewMapBtn}
+                        <button class="whatsapp-btn" onclick="sendWhatsAppToCustomer('${safePhone}', '${safePickup}', '${safeDrop}')">
+                            💬 مسافر کو واٹس ایپ پر کرایہ بتائیں
+                        </button>
+                        <button onclick="deleteBooking('${id}')" style="width:100%; margin-top:6px; background:#d9534f; color:#fff; border:none; padding:7px; border-radius:5px; cursor:pointer; font-weight:bold;">بکنگ ختم کریں</button>
                     </div>
                 `;
             });
@@ -426,8 +1049,15 @@
     }
 
     window.deleteBooking = function(id) {
-        if (confirm("کیا آپ یہ بکنگ لسٹ سے ہٹانا چاہتے ہیں؟")) {
+        if (confirm("کیا آپ یہ بکنگ ہٹانا چاہتے ہیں؟")) {
             remove(ref(db, 'bookings/' + id));
+        }
+    };
+
+    window.clearAllBookings = function() {
+        if (confirm("کیا آپ تمام پرانی اور ٹیسٹ بکنگز ایک ساتھ صاف کرنا چاہتے ہیں؟")) {
+            remove(ref(db, 'bookings'));
+            closeDriverMap();
         }
     };
 
